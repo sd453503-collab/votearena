@@ -5,6 +5,19 @@ const crypto = require("crypto");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+// CORS FIX
+app.use((req, res, next) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader("Access-Control-Allow-Methods", "GET, POST, OPTIONS");
+  res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+
+  if (req.method === "OPTIONS") {
+    return res.sendStatus(204);
+  }
+
+  next();
+});
+
 app.use(express.json());
 
 const MONGODB_URI = process.env.MONGODB_URI;
@@ -46,7 +59,7 @@ function verifyTelegramData(initData) {
   const params = new URLSearchParams(initData);
   const hash = params.get("hash");
 
-  if (!hash) return null;
+  if (!hash || !/^[a-f0-9]{64}$/i.test(hash)) return null;
 
   params.delete("hash");
 
@@ -65,22 +78,16 @@ function verifyTelegramData(initData) {
     .update(dataCheckString)
     .digest("hex");
 
-  if (
-    hash.length !== calculatedHash.length ||
-    !crypto.timingSafeEqual(
-      Buffer.from(hash, "hex"),
-      Buffer.from(calculatedHash, "hex")
-    )
-  ) {
+  if (!crypto.timingSafeEqual(
+    Buffer.from(hash, "hex"),
+    Buffer.from(calculatedHash, "hex")
+  )) {
     return null;
   }
 
   const authDate = Number(params.get("auth_date"));
 
-  if (
-    !authDate ||
-    Date.now() / 1000 - authDate > 86400
-  ) {
+  if (!authDate || Date.now() / 1000 - authDate > 86400) {
     return null;
   }
 
@@ -112,7 +119,6 @@ app.get("/healthz", (req, res) => {
 app.post("/api/register", async (req, res) => {
   try {
     const { initData } = req.body;
-
     const user = verifyTelegramData(initData);
 
     if (!user || !user.id) {
@@ -124,9 +130,7 @@ app.post("/api/register", async (req, res) => {
 
     const telegramId = String(user.id);
 
-    let participant = await Participant.findOne({
-      telegramId
-    });
+    let participant = await Participant.findOne({ telegramId });
 
     if (participant) {
       return res.json({
