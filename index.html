@@ -2,7 +2,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VoteArena - Device Verification</title><style>
+<title>VoteArena - Device Verification</title><script src="https://telegram.org/js/telegram-web-app.js"></script><style>
 * { box-sizing: border-box; }
 
 body {
@@ -24,7 +24,7 @@ body {
   background: #131e33;
   border: 1px solid #263858;
   border-radius: 22px;
-  padding: 30px 22px;
+  padding: 28px 20px;
 }
 
 .logo {
@@ -33,15 +33,9 @@ body {
   color: #55dfff;
 }
 
-.tagline {
-  color: #9aabc8;
-  margin-top: 8px;
-}
+.tagline { color: #9aabc8; margin-top: 8px; }
 
-.icon {
-  font-size: 65px;
-  margin: 30px 0 15px;
-}
+.icon { font-size: 55px; margin: 25px 0 10px; }
 
 h2 { font-size: 23px; }
 
@@ -51,10 +45,28 @@ h2 { font-size: 23px; }
   line-height: 1.7;
 }
 
+.user-box {
+  background: #0b1529;
+  border: 1px solid #293e60;
+  border-radius: 12px;
+  padding: 15px;
+  margin-top: 22px;
+  text-align: left;
+}
+
+.user-box p {
+  font-size: 14px;
+  color: #b9c9df;
+  margin: 10px 0;
+  overflow-wrap: anywhere;
+}
+
+.user-box span { color: #55dfff; }
+
 button {
   width: 100%;
   padding: 15px;
-  margin-top: 25px;
+  margin-top: 22px;
   border: none;
   border-radius: 12px;
   background: #48d5f5;
@@ -64,46 +76,66 @@ button {
   cursor: pointer;
 }
 
-button:disabled {
-  opacity: 0.7;
-  cursor: not-allowed;
-}
+button:disabled { opacity: 0.7; }
 
 #status {
-  margin-top: 20px;
+  margin-top: 18px;
   color: #9aabc8;
   font-size: 14px;
 }
 
 .footer {
-  margin-top: 30px;
+  margin-top: 25px;
   color: #64748b;
   font-size: 12px;
 }
-</style></head><body><div class="container">
-  <div class="logo">⚡ VoteArena</div>
+</style></head><body><div class="container">  <div class="logo">⚡ VoteArena</div>
   <div class="tagline">Your Vote. Your Power.</div>  <div class="icon">📱</div>  <h2>Device Verification</h2>  <p class="description">
-    Welcome to VoteArena!<br>
-    Please verify your device before proceeding
-    to the voting process.
-  </p>  <button id="verifyBtn" onclick="verifyDevice()">
+    Your Telegram account information is shown below.
+  </p>  <div class="user-box">
+    <p>Telegram ID: <span id="userId">Not Available</span></p>
+    <p>Username: <span id="username">Not Available</span></p>
+    <p>First Name: <span id="firstName">Not Available</span></p>
+  </div>  <button id="verifyBtn" onclick="verifyDevice()">
     Verify My Device
   </button>  <div id="status">Waiting for verification...</div>  <div class="footer">
-    Secure Voting Experience • VoteArena
-  </div>
-</div><script>
+    VoteArena • Secure Voting Experience
+  </div></div><script>
+const tg = window.Telegram.WebApp;
+
+tg.ready();
+tg.expand();
+
+const user = tg.initDataUnsafe?.user;
+
+if (user) {
+  document.getElementById("userId").innerText = user.id;
+  document.getElementById("username").innerText =
+    user.username ? "@" + user.username : "Not Set";
+  document.getElementById("firstName").innerText =
+    user.first_name || "Not Available";
+} else {
+  document.getElementById("status").innerText =
+    "Please open this page through Telegram.";
+}
+
 function verifyDevice() {
   const button = document.getElementById("verifyBtn");
   const status = document.getElementById("status");
 
+  if (!user) {
+    status.innerText = "Telegram account not detected!";
+    return;
+  }
+
   button.disabled = true;
   button.innerText = "Verifying...";
-  status.innerText = "Checking device...";
+  status.innerText = "Demo verification in progress...";
 
   setTimeout(function() {
-    status.innerText = "Demo verification completed!";
+    status.innerText = "Demo completed! Backend verification pending.";
     status.style.color = "#55e6a5";
-    button.innerText = "Verified ✓";
+    button.innerText = "Demo Completed ✓";
   }, 2000);
 }
 </script></body>
