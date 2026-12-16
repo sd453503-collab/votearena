@@ -18,6 +18,12 @@ app.get("/health", (req, res) => {
   });
 });
 
+app.get("/healthz", (req, res) => {
+  res.json({
+    status: "healthy"
+  });
+});
+
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`VoteArena server running on port ${PORT}`);
 });
