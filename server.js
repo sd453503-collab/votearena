@@ -5,7 +5,6 @@ const crypto = require("crypto");
 const app = express();
 
 app.set("trust proxy", 1);
-
 app.use(express.json({ limit: "20kb" }));
 
 app.use((req, res, next) => {
@@ -22,13 +21,14 @@ app.use((req, res, next) => {
 
 const BOT_TOKEN = process.env.BOT_TOKEN;
 const MONGODB_URI = process.env.MONGODB_URI;
+const BOT_API_SECRET = process.env.BOT_API_SECRET;
 
 if (!BOT_TOKEN || !MONGODB_URI) {
   console.error("Missing BOT_TOKEN or MONGODB_URI");
   process.exit(1);
 }
 
-// Participant database
+// Participant Schema
 const participantSchema = new mongoose.Schema({
   telegramId: {
     type: String,
@@ -62,7 +62,7 @@ const Participant = mongoose.model(
   participantSchema
 );
 
-// Verify Telegram Mini App
+// Telegram Mini App Verification
 function verifyTelegram(initData) {
   try {
     const params = new URLSearchParams(initData);
@@ -98,10 +98,12 @@ function verifyTelegram(initData) {
     }
 
     const authDate = Number(params.get("auth_date"));
+    const now = Date.now() / 1000;
 
     if (
       !authDate ||
-      Date.now() / 1000 - authDate > 86400
+      now - authDate > 86400 ||
+      authDate > now + 60
     ) {
       return null;
     }
@@ -117,7 +119,7 @@ function verifyTelegram(initData) {
   }
 }
 
-// Hash IP address instead of storing raw IP
+// IP Hash
 function getIPHash(ip) {
   return crypto
     .createHmac("sha256", BOT_TOKEN)
@@ -125,7 +127,7 @@ function getIPHash(ip) {
     .digest("hex");
 }
 
-// Health check
+// Health Check
 app.get("/", (req, res) => {
   res.send("VoteArena Backend Running");
 });
@@ -149,7 +151,7 @@ app.post("/api/register", async (req, res) => {
     if (mongoose.connection.readyState !== 1) {
       return res.status(503).json({
         success: false,
-        message: "Database unavailable. Try again later."
+        message: "Database unavailable"
       });
     }
 
@@ -173,7 +175,6 @@ app.post("/api/register", async (req, res) => {
 
     const telegramId = String(telegramUser.id);
 
-    // Check Telegram ID
     const existingUser = await Participant.findOne({
       telegramId
     });
@@ -185,13 +186,12 @@ app.post("/api/register", async (req, res) => {
       });
     }
 
-    // Get visitor IP
     let ip = req.ip || req.socket.remoteAddress;
 
     if (!ip) {
       return res.status(400).json({
         success: false,
-        message: "Could not verify IP address"
+        message: "Could not verify IP"
       });
     }
 
@@ -201,7 +201,6 @@ app.post("/api/register", async (req, res) => {
 
     const ipHash = getIPHash(ip);
 
-    // Check duplicate IP
     const existingIP = await Participant.findOne({
       ipHash
     });
@@ -209,16 +208,16 @@ app.post("/api/register", async (req, res) => {
     if (existingIP) {
       return res.status(403).json({
         success: false,
-        message: "Registration rejected: This IP has already been used."
+        message: "This IP has already been used"
       });
     }
 
-    // Create participant
     const participant = new Participant({
       telegramId,
       firstName: telegramUser.first_name || "",
       username: telegramUser.username || "",
-      participantId: "VA" + crypto.randomBytes(5).toString("hex").toUpperCase(),
+      participantId:
+        "VA" + crypto.randomBytes(5).toString("hex").toUpperCase(),
       ipHash
     });
 
@@ -234,7 +233,7 @@ app.post("/api/register", async (req, res) => {
     if (error.code === 11000) {
       return res.status(403).json({
         success: false,
-        message: "Registration rejected: Duplicate registration detected."
+        message: "Duplicate registration detected"
       });
     }
 
@@ -242,19 +241,83 @@ app.post("/api/register", async (req, res) => {
 
     return res.status(500).json({
       success: false,
-      message: "Registration failed. Please try again."
+      message: "Registration failed"
     });
   }
 });
 
-// Start server
+// Secure Bot Verification
+app.post("/api/verify", async (req, res) => {
+  try {
+    if (!BOT_API_SECRET) {
+      return res.status(503).json({
+        success: false,
+        message: "Bot verification is not configured"
+      });
+    }
+
+    const suppliedSecret = req.headers["x-bot-secret"];
+
+    if (
+      typeof suppliedSecret !== "string" ||
+      suppliedSecret.length !== BOT_API_SECRET.length ||
+      !crypto.timingSafeEqual(
+        Buffer.from(suppliedSecret),
+        Buffer.from(BOT_API_SECRET)
+      )
+    ) {
+      return res.status(401).json({
+        success: false,
+        verified: false,
+        message: "Unauthorized"
+      });
+    }
+
+    if (mongoose.connection.readyState !== 1) {
+      return res.status(503).json({
+        success: false,
+        verified: false,
+        message: "Database unavailable"
+      });
+    }
+
+    const { telegramId } = req.body;
+
+    if (!telegramId || !/^\d+$/.test(String(telegramId))) {
+      return res.status(400).json({
+        success: false,
+        verified: false,
+        message: "Invalid Telegram ID"
+      });
+    }
+
+    const participant = await Participant.findOne({
+      telegramId: String(telegramId)
+    }).select("telegramId");
+
+    return res.json({
+      success: true,
+      verified: !!participant
+    });
+
+  } catch (error) {
+    console.error("Bot Verification Error:", error);
+
+    return res.status(500).json({
+      success: false,
+      verified: false
+    });
+  }
+});
+
+// Start Server
 const PORT = process.env.PORT || 3000;
 
 app.listen(PORT, () => {
   console.log("VoteArena server running on port " + PORT);
 });
 
-// MongoDB connection
+// MongoDB Connection
 mongoose.connect(MONGODB_URI, {
   serverSelectionTimeoutMS: 10000
 })
