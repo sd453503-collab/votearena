@@ -1,78 +1,104 @@
-<!DOCTYPE html>
-<html lang="en">
+<!DOCTYPE html><html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VoteArena</title>
-<style>
-*{box-sizing:border-box}
-body{
-  margin:0;
-  font-family:Arial,sans-serif;
-  background:#0b1020;
-  color:white;
-  text-align:center;
+<title>VoteArena - Device Verification</title><style>
+* {
+  box-sizing: border-box;
 }
-header{
-  padding:25px 15px;
-  background:#151d35;
-  border-bottom:1px solid #293452;
-}
-.logo{
-  font-size:30px;
-  font-weight:bold;
-  color:#65e5ff;
-}
-.subtitle{color:#aab5d0}
-main{padding:35px 18px}
-.card{
-  max-width:420px;
-  margin:auto;
-  padding:28px 20px;
-  background:#151d35;
-  border:1px solid #293452;
-  border-radius:18px;
-}
-h1{font-size:27px}
-p{color:#b9c4dc;line-height:1.6}
-button{
-  background:#36c9ed;
-  color:#07111e;
-  border:0;
-  padding:14px 25px;
-  border-radius:10px;
-  font-size:16px;
-  font-weight:bold;
-  margin-top:15px;
-}
-footer{
-  margin-top:45px;
-  color:#77839e;
-  font-size:13px;
-}
-</style>
-</head>
-<body>
 
-<header>
-  <div class="logo">⚡ VoteArena</div>
-  <div class="subtitle">Your Vote. Your Power.</div>
-</header>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #080e1c;
+  color: white;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
 
-<main>
-  <div class="card">
-    <h1>Welcome to VoteArena</h1>
-    <p>
-      Participate in exciting voting contests,
-      support your favourite participants and
-      watch the leaderboard.
-    </p>
-    <button onclick="alert('VoteArena is coming soon!')">
-      Coming Soon
-    </button>
-  </div>
-  <footer>© 2026 VoteArena</footer>
-</main>
+.container {
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+  background: #131e33;
+  border: 1px solid #263858;
+  border-radius: 22px;
+  padding: 30px 22px;
+}
 
-</body>
+.logo {
+  font-size: 30px;
+  font-weight: bold;
+  color: #55dfff;
+}
+
+.tagline {
+  color: #9aabc8;
+  margin-top: 8px;
+}
+
+.icon {
+  font-size: 65px;
+  margin: 30px 0 15px;
+}
+
+h2 {
+  font-size: 23px;
+  margin-bottom: 12px;
+}
+
+.description {
+  color: #aebbd2;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+button {
+  width: 100%;
+  padding: 15px;
+  margin-top: 25px;
+  border: none;
+  border-radius: 12px;
+  background: #48d5f5;
+  color: #07111e;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+#status {
+  margin-top: 20px;
+  color: #9aabc8;
+  font-size: 14px;
+}
+
+.footer {
+  margin-top: 30px;
+  color: #64748b;
+  font-size: 12px;
+}
+</style></head><body><div class="container">  <div class="logo">⚡ VoteArena</div>
+  <div class="tagline">Your Vote. Your Power.</div>  <div class="icon">📱</div>  <h2>Device Verification</h2>  <p class="description">
+    Welcome to VoteArena!<br>
+    Please continue to the verification step
+    before proceeding to vote.
+  </p>  <button onclick="verifyDevice()">
+    Verify My Device
+  </button>  <div id="status">
+    Waiting for verification...
+  </div>  <div class="footer">
+    Secure Voting Experience • VoteArena
+  </div></div><script>
+function verifyDevice() {
+  document.getElementById("status").innerText =
+    "Verification system is being prepared.";
+
+  document.querySelector("button").disabled = true;
+  document.querySelector("button").innerText =
+    "Coming Soon";
+}
+</script></body>
 </html>
